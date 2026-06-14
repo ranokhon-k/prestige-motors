@@ -45,7 +45,7 @@ include __DIR__ . "/../includes/header.php";
 
 <div class="form-box">
   <div class="text-center mb-4">
-    <h2 class="sectionTitle">Join TechTrade</h2>
+    <h2 class="sectionTitle">Join Prestige Motors</h2>
     <p class="sectionSub">Create your account today</p>
   </div>
 
@@ -58,12 +58,12 @@ include __DIR__ . "/../includes/header.php";
   <form method="POST">
     <div class="form-group">
         <label class="form-label">Full Name</label>
-        <input name="full_name" class="form-input" value="<?= htmlspecialchars($full_name) ?>" required placeholder="John Doe">
+        <input name="full_name" class="form-input" value="<?= htmlspecialchars($full_name) ?>" required placeholder="Jack Daniels">
     </div>
 
     <div class="form-group">
         <label class="form-label">Email Address</label>
-        <input name="email" type="email" class="form-input" value="<?= htmlspecialchars($email) ?>" required placeholder="john@example.com">
+        <input name="email" type="email" class="form-input" value="<?= htmlspecialchars($email) ?>" required placeholder="jack@example.com">
     </div>
 
     <div class="form-group">

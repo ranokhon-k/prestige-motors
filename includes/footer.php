@@ -2,7 +2,7 @@
 
 <footer class="footer">
     <div class="container">
-        <p>&copy; <?= date("Y") ?> TechTrade. <?= t("footer_text") ?></p>
+        <p>&copy; <?= date("Y") ?> Prestige Motors. Premium Vehicle Marketplace.</p>
     </div>
 </footer>
 

@@ -16,8 +16,9 @@ $user = current_user();
 $userId = (int)($user["id"] ?? 0);
 
 // Get only this user's order so users cannot view each other's orders.
+// We also fetch 'signature' for digital-signature verification.
 $stmt = $pdo->prepare("
-    SELECT id, total, created_at
+    SELECT id, user_id, total, created_at, signature
     FROM orders
     WHERE id = ? AND user_id = ?
 ");
@@ -28,6 +29,22 @@ if (!$order) {
     http_response_code(404);
     die("Order not found");
 }
+
+// ── DIGITAL SIGNATURE VERIFICATION ───────────────────────────
+// Recompute the HMAC-SHA256 over the order's core fields and
+// compare with the stored signature.  A mismatch means the
+// database record was altered after the order was placed.
+$signatureValid = null; // null = no signature stored (legacy order)
+if (!empty($order['signature'])) {
+    $signatureValid = order_verify(
+        (string)$order['signature'],
+        (int)$order['id'],
+        (int)$order['user_id'],
+        (float)$order['total'],
+        (string)$order['created_at']
+    );
+}
+// ── End verification ─────────────────────────────────────────
 
 // Get the products that belong to this order.
 $stmtItems = $pdo->prepare("
@@ -42,6 +59,28 @@ $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 
 include __DIR__ . "/../includes/header.php";
 ?>
+
+<?php if ($signatureValid === false): ?>
+    <!-- Digital signature mismatch — order data was tampered with -->
+    <div class="card alert alert-danger">
+        <div class="cardBody">
+            <p class="alert-title text-danger">⚠️ Warning: Order integrity compromised</p>
+            <p class="alert-text text-danger">
+                The digital signature for this order does not match the stored data.
+                This order may have been tampered with. Please contact support immediately.
+            </p>
+        </div>
+    </div>
+<?php elseif ($signatureValid === true): ?>
+    <!-- Signature verified — order data is authentic -->
+    <div class="card" style="background:var(--color-success-bg,#f0fdf4);border-color:var(--color-success,#16a34a);">
+        <div class="cardBody" style="padding:0.6rem 1rem;">
+            <p class="m-0 text-xs" style="color:var(--color-success,#16a34a);">
+                ✓ Order integrity verified — digital signature valid
+            </p>
+        </div>
+    </div>
+<?php endif; ?>
 
 <div class="sectionHeader">
     <div>

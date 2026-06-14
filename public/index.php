@@ -60,10 +60,11 @@ include __DIR__ . "/../includes/header.php";
   <div class="heroOverlay"></div>
 
   <div class="heroContent">
-    <h2 class="heroTitle">Next Gen Tech.</h2>
-    <p class="heroSub">
-      Upgrade your lifestyle with the latest phones, laptops, and gear.
-    </p>
+    <h2 class="heroTitle">Drive Your Dream Car.</h2>
+
+<p class="heroSub">
+  Discover luxury, performance and elegance from the world's most prestigious automotive brands.
+</p>
     <div>
       <a class="btn btnPrimary" href="#products"><?= t("shop") ?></a>
     </div>
@@ -73,7 +74,7 @@ include __DIR__ . "/../includes/header.php";
 <!-- Feature highlight -->
 <div class="features">
   <div class="feature text-center">
-    <p class="featureText">Experience a new level of comfort and precision. Mechanical keyboards offer durability, speed, and a tactile feel designed for people who spend hours at their keyboard.</p>
+    <p class="featureText">Experience a new level of luxury and performance. Explore premium vehicles designed for comfort, innovation and unforgettable driving experiences.</p>
   </div>
 </div>
 
@@ -110,48 +111,67 @@ include __DIR__ . "/../includes/header.php";
   </div>
 <?php endif; ?>
 
-<!-- About TechTrade -->
+<!-- About Prestige Motors-->
 <div class="mt-lg"></div>
 <div class="sectionHeader">
-    <h2 class="sectionTitle">About TechTrade</h2>
+    <h2 class="sectionTitle"><h2 class="sectionTitle">About Prestige Motors</h2></h2>
 </div>
 
 <div class="card about-card">
-    <h3 class="cardTitle">Welcome to TechTrade</h3>
-    <p class="cardDesc">The online store for smartphones, tablets, and other gadgets from the world’s leading manufacturers in <?= $storeCountry ?>.</p>
-    <p class="cardDesc">Discover the opportunities our online phone store offers customers across <?= $storeCountry ?>. Here you can also find answers to the most frequently asked questions from TechTrade customers and learn more about our services.</p>
+    <h3 class="cardTitle">Welcome to Prestige Motors</h3>
+    <p class="cardDesc">
+Prestige Motors is a luxury vehicle marketplace offering premium cars from the world's leading manufacturers.
+</p>
 
-    <div class="mt-sm"></div>
-    
-    <h3 class="cardTitle">What We Offer: Online Store Selection</h3>
-    <p class="cardDesc">With many years of experience in supplying and selling modern gadgets, our company has built strong partnerships with leading global manufacturers. One of the main advantages of buying smartphones from TechTrade is our wide and constantly expanding selection.</p>
-    <p class="cardDesc">The latest innovations in mobile devices and accessories appear in our catalog as soon as they enter the global market.</p>
+<p class="cardDesc">
+Our collection includes sports cars, luxury sedans, SUVs and exclusive performance vehicles carefully selected for quality and reliability.
+</p>
 
-    <div class="mt-sm"></div>
+<div class="mt-sm"></div>
 
-    <h3 class="cardTitle">Why Customers Choose TechTrade</h3>
-    <p class="cardDesc">A diverse assortment of smartphones, tablets, laptops, and other digital electronics from top brands is just one reason customers choose us. When shopping at TechTrade, customers enjoy the following benefits:</p>
-    <ul class="list-disc list-indent list-muted list-spaced mb-md">
-        <li>Guaranteed original products — 100% protection against counterfeit electronics.</li>
-        <li>Competitive prices across <?= $storeCountry ?> for smartphones and gadgets.</li>
-        <li>Installment payment options with convenient terms and no initial down payment (subject to approval).</li>
-        <li>Nationwide delivery across <?= $storeCountry ?>, with flexible shipping options.</li>
-        <li>Promotions and discounts available regularly on smartphones and electronics, including special offers for loyal customers.</li>
-        <li>Warranty service through the TechTrade service center, with coverage of up to one year on all electronics.</li>
-        <li>Trade-In service, allowing customers to exchange old smartphones (such as Apple or Samsung devices) for newer models.</li>
-    </ul>
+<h3 class="cardTitle">
+Why Choose Prestige Motors
+</h3>
 
-    <div class="mt-sm"></div>
+<ul class="list-disc list-indent list-muted list-spaced mb-md">
 
-    <h3 class="cardTitle">Customer Support</h3>
-    <p class="cardDesc">Another advantage of TechTrade is our team of professional consultants. You can contact our support team by phone or online messaging services.</p>
-    <p class="cardDesc">Our specialists will:</p>
-    <ul class="list-disc list-indent list-muted">
-        <li>Answer your questions</li>
-        <li>Help you choose the best smartphone, tablet, or gadget</li>
-        <li>Explain technical specifications of products from brands like Apple, Samsung, and Xiaomi</li>
-        <li>Assist you in placing your order</li>
-    </ul>
+<li>Premium vehicle selection</li>
+
+<li>Verified vehicle history</li>
+
+<li>Competitive pricing</li>
+
+<li>Nationwide delivery</li>
+
+<li>Luxury and sports car specialists</li>
+
+<li>Professional customer support</li>
+
+<li>Secure purchasing process</li>
+
+</ul>
+
+<div class="mt-sm"></div>
+
+<h3 class="cardTitle">
+Customer Support
+</h3>
+
+<p class="cardDesc">
+Our automotive specialists help customers choose the perfect vehicle based on budget, performance and lifestyle preferences.
+</p>
+
+<ul class="list-disc list-indent list-muted">
+
+<li>Answer your questions</li>
+
+<li>Help choose the right vehicle</li>
+
+<li>Explain vehicle specifications</li>
+
+<li>Assist with financing and purchasing</li>
+
+</ul>
 </div>
 
 <div class="mt-lg"></div>

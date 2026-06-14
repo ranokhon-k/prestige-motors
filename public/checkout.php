@@ -8,15 +8,16 @@ require_once __DIR__ . "/../config/auth.php";
 // Only logged-in users can reach checkout.
 require_login();
 
+$userId = (int)$_SESSION["user"]["id"];
+
 $validPromoCodes = [
-    "SAVE10" => 0.10,
-    "SAVE20" => 0.20,
+    "PRESTIGE5" => 0.05,  
 ];
 
 // Countries shown in the shipping form.
 $countries = [
     "Italy",
-    "United States",
+    "Uzbekistan",
     "Germany",
     "United Kingdom",
     "France",
@@ -54,12 +55,6 @@ if ($promoCode !== "") {
     }
 }
 
-$cart = $_SESSION["cart"] ?? [];
-if (empty($cart)) {
-    header("Location: /ecommerce/public/cart.php");
-    exit;
-}
-
 $items = [];
 $total = 0.0;
 $stockWarnings = [];
@@ -70,22 +65,31 @@ if ($checkoutError !== "") {
     unset($_SESSION["checkout_error"]);
 }
 
-$ids = array_map("intval", array_keys($cart));
-$placeholders = implode(",", array_fill(0, count($ids), "?"));
-
-// Get current product details before showing the checkout page.
+// Get the cart from the database before showing the checkout page.
 $stmt = $pdo->prepare("
-    SELECT id, name, price, stock
-    FROM products
-    WHERE id IN ($placeholders)
+    SELECT 
+        cart_items.quantity,
+        products.id,
+        products.name,
+        products.price,
+        products.stock
+    FROM cart_items
+    JOIN products ON cart_items.product_id = products.id
+    WHERE cart_items.user_id = ?
+    ORDER BY cart_items.id DESC
 ");
-$stmt->execute($ids);
+$stmt->execute([$userId]);
 $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+if (!$rows) {
+    header("Location: /ecommerce/public/cart.php");
+    exit;
+}
 
 // Build the order summary and warn if stock has changed.
 foreach ($rows as $p) {
     $pid = (int)$p["id"];
-    $qty = (int)($cart[$pid] ?? 0);
+    $qty = (int)$p["quantity"];
     $currentStock = (int)($p["stock"] ?? 0);
     
     if ($qty <= 0) continue;
@@ -180,23 +184,23 @@ include __DIR__ . "/../includes/header.php";
                 <div class="grid grid-2-cols gap-md">
                     <div class="form-group">
                         <label class="form-label"><?= t("first_name") ?></label>
-                        <input class="form-input" name="first_name" placeholder="John">
+                        <input class="form-input" name="first_name" placeholder="Jack">
                     </div>
                      <div class="form-group">
                         <label class="form-label"><?= t("last_name") ?></label>
-                        <input class="form-input" name="last_name" placeholder="Doe">
+                        <input class="form-input" name="last_name" placeholder="Daniels">
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label"><?= t("address") ?></label>
-                    <input class="form-input" name="address" placeholder="123 Tech Street">
+                    <input class="form-input" name="address" placeholder="123 Main Street">
                 </div>
 
                 <div class="grid grid-3-cols gap-md">
                     <div class="form-group">
                         <label class="form-label"><?= t("city") ?></label>
-                        <input class="form-input" name="city" placeholder="New York">
+                        <input class="form-input" name="city" placeholder="Rome">
                     </div>
                      <div class="form-group">
                         <label class="form-label"><?= t("zip_code") ?></label>
@@ -257,7 +261,7 @@ include __DIR__ . "/../includes/header.php";
                     <div class="form-group form-group-compact">
                         <label class="form-label"><?= t("promo_code") ?></label>
                         <div class="promo-row">
-                            <input class="form-input flex-1" name="promo_code" value="<?= htmlspecialchars($promoCode) ?>" placeholder="SAVE10">
+                            <input class="form-input flex-1" name="promo_code" value="<?= htmlspecialchars($promoCode) ?>" placeholder="PRESTIGE5">
                             <button type="submit" class="btn"><?= t("apply") ?></button>
                         </div>
                     </div>

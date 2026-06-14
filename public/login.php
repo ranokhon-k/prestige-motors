@@ -5,10 +5,19 @@ require_once __DIR__ . "/../config/db.php";
 require_once __DIR__ . "/../config/auth.php";
 
 $error = "";
-$info = "";
+$info  = "";
 
 if (isset($_GET["registered"])) {
   $info = "Account created! Please login to continue.";
+}
+
+// JWT-related redirects from require_login() in auth.php
+if (isset($_GET["reason"])) {
+  if ($_GET["reason"] === "session_expired") {
+    $info = "Your session has expired. Please log in again.";
+  } elseif ($_GET["reason"] === "tampered") {
+    $error = "Security alert: session integrity check failed. Please log in again.";
+  }
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -27,11 +36,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (session_status() === PHP_SESSION_NONE) session_start();
     
     $_SESSION["user"] = [
-      "id" => $user["id"],
+      "id"        => $user["id"],
       "full_name" => $user["full_name"],
-      "email" => $user["email"],
-      "role" => $user["role"],
+      "email"     => $user["email"],
+      "role"      => $user["role"],
     ];
+
+    // ── JWT: issue a signed token and store it in the session ──
+    // The token encodes user_id, role, issued-at, and expiry.
+    // require_login() on every protected page re-validates this
+    // token, so any tampering with the session payload is caught.
+    $_SESSION["jwt"] = jwt_generate((int)$user["id"], (string)$user["role"]);
+    // ── End JWT issuance ───────────────────────────────────────
 
     header("Location: /ecommerce/public/index.php");
     exit;

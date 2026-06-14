@@ -10,7 +10,7 @@ $name = "";
 $description = "";
 $price = "";
 $image_url = "";
-$category = "Accessories";
+$category = "Sports Car";
 $item_condition = "new";
 $stock = "10";
 $featured = 0;
@@ -19,7 +19,10 @@ $categories = $pdo->query("SELECT DISTINCT category FROM products ORDER BY categ
 $conditions = $pdo->query("SELECT DISTINCT item_condition FROM products ORDER BY item_condition ASC")->fetchAll(PDO::FETCH_COLUMN);
 
 // Defaults if empty
-if (empty($categories)) $categories = ["Phones", "Headphones", "Laptops", "Accessories"];
+if (empty($categories)) $categories = ["Sports Car",
+      "Luxury Sedan",
+      "SUV",
+      "Electric Vehicle"];
 if (empty($conditions)) $conditions = ["new", "used"];
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -27,7 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   $description = trim($_POST["description"] ?? "");
   $price = trim($_POST["price"] ?? "");
   $image_url = trim($_POST["image_url"] ?? "");
-  $category = trim($_POST["category"] ?? "Accessories");
+  $category = trim($_POST["category"] ?? "Sports Car");
   $item_condition = trim($_POST["item_condition"] ?? "new");
   $stock = trim($_POST["stock"] ?? "10");
   $featured = isset($_POST["featured"]) ? 1 : 0;
@@ -70,10 +73,10 @@ include __DIR__ . "/includes/header.php";
 
 <div class="action-bar">
     <div class="page-title">
-        <h2>Add Product</h2>
-        <p class="text-muted">Create a new item for your store</p>
+        <h2>Add Vehicle</h2>
+        <p class="text-muted">Create a new vehicle for your showroom</p>
     </div>
-    <a href="/ecommerce/admin/products.php" class="btn">← Back to Products</a>
+    <a href="/ecommerce/admin/products.php" class="btn">← Back to Vehicles</a>
 </div>
 
 <?php if ($error): ?>
@@ -91,13 +94,13 @@ include __DIR__ . "/includes/header.php";
         <!-- Left Column -->
         <div>
             <div class="form-group">
-                <label class="form-label">Product Name</label>
-                <input class="form-input" name="name" value="<?= htmlspecialchars($name) ?>" placeholder="e.g. iPhone 15 Pro">
+                <label class="form-label">Vehicle Name</label>
+                <input class="form-input" name="name" value="<?= htmlspecialchars($name) ?>" placeholder="e.g. BMW M4 Competition">
             </div>
 
             <div class="form-group">
                 <label class="form-label">Description</label>
-                <textarea class="form-input" name="description" rows="6" placeholder="Product details..."><?= htmlspecialchars($description) ?></textarea>
+                <textarea class="form-input" name="description" rows="6" placeholder="Vehicle specifications..."><?= htmlspecialchars($description) ?></textarea>
             </div>
 
             <div class="grid grid-2-cols">
@@ -142,13 +145,13 @@ include __DIR__ . "/includes/header.php";
             <div class="form-group">
                 <label class="form-label admin-checkbox-label">
                   <input type="checkbox" name="featured" value="1" <?= $featured ? "checked" : "" ?> class="admin-checkbox">
-                  Featured ⭐
+                  Featured 
                 </label>
-                <p class="admin-help-text">Show this product at the top of the list.</p>
+                <p class="admin-help-text">Show this vehicle at the top of the catalog.</p>
             </div>
 
             <div class="mt-lg">
-                <button type="submit" class="btn btnPrimary w-100">Create Product</button>
+                <button type="submit" class="btn btnPrimary w-100">Create Vehicle</button>
             </div>
         </div>
         

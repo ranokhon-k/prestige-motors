@@ -12,7 +12,16 @@ function isActive(string $path): string {
 }
 
 $user = $_SESSION['user'] ?? null;
-$cartCount = isset($_SESSION['cart']) ? array_sum($_SESSION['cart']) : 0;
+$cartCount = 0;
+
+// The cart is stored in MySQL. If a page has loaded the database connection,
+// show the live cart count in the menu.
+if ($user && isset($pdo) && $pdo instanceof PDO) {
+    $cartCountStmt = $pdo->prepare("SELECT COALESCE(SUM(quantity), 0) FROM cart_items WHERE user_id = ?");
+    $cartCountStmt->execute([(int)$user["id"]]);
+    $cartCount = (int)$cartCountStmt->fetchColumn();
+}
+
 $styleVersion = filemtime(__DIR__ . "/../public/assets/style.css");
 $layoutVersion = filemtime(__DIR__ . "/../public/assets/layout.css");
 $componentsVersion = filemtime(__DIR__ . "/../public/assets/components.css");
@@ -21,7 +30,7 @@ $componentsVersion = filemtime(__DIR__ . "/../public/assets/components.css");
 <html lang="<?= htmlspecialchars($lang ?? "en") ?>">
 <head>
     <meta charset="utf-8">
-    <title>TechTrade | Premium Tech Store</title>
+    <title>Prestige Motors | Luxury Car Marketplace</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
     <!-- Preconnect for fonts -->
@@ -38,7 +47,7 @@ $componentsVersion = filemtime(__DIR__ . "/../public/assets/components.css");
 <!-- TOP BAR -->
 <header class="topbar">
     <a href="/ecommerce/public/index.php" class="brand">
-        <h1>TechTrade</h1>
+        <h1>Prestige Motors</h1>
     </a>
 
     <nav class="nav">

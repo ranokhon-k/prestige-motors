@@ -16,8 +16,9 @@ $user = current_user();
 $userId = (int)($user["id"] ?? 0);
 
 // Get the order and customer name for the invoice.
+// 'signature' and 'user_id' are fetched for integrity verification.
 $stmt = $pdo->prepare("
-    SELECT o.id, o.total, o.created_at, u.full_name
+    SELECT o.id, o.user_id, o.total, o.created_at, o.signature, u.full_name
     FROM orders o
     JOIN users u ON o.user_id = u.id
     WHERE o.id = ? AND o.user_id = ?
@@ -29,6 +30,22 @@ if (!$order) {
     http_response_code(404);
     die("Invoice not found");
 }
+
+// ── DIGITAL SIGNATURE VERIFICATION ───────────────────────────
+// Invoices reflect financial commitments; verifying the signature
+// here ensures the invoice total has not been modified in the DB
+// since the order was placed.
+$signatureValid = null;
+if (!empty($order['signature'])) {
+    $signatureValid = order_verify(
+        (string)$order['signature'],
+        (int)$order['id'],
+        (int)$order['user_id'],
+        (float)$order['total'],
+        (string)$order['created_at']
+    );
+}
+// ── End verification ─────────────────────────────────────────
 
 // Get all purchased products shown on the invoice.
 $stmtItems = $pdo->prepare("
@@ -43,6 +60,26 @@ $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 
 include __DIR__ . "/../includes/header.php";
 ?>
+
+<?php if ($signatureValid === false): ?>
+    <div class="card alert alert-danger">
+        <div class="cardBody">
+            <p class="alert-title text-danger">⚠️ Warning: Order integrity compromised</p>
+            <p class="alert-text text-danger">
+                The digital signature for this invoice does not match the stored data.
+                This order may have been tampered with. Please contact support immediately.
+            </p>
+        </div>
+    </div>
+<?php elseif ($signatureValid === true): ?>
+    <div class="card" style="background:var(--color-success-bg,#f0fdf4);border-color:var(--color-success,#16a34a);">
+        <div class="cardBody" style="padding:0.6rem 1rem;">
+            <p class="m-0 text-xs" style="color:var(--color-success,#16a34a);">
+                ✓ Invoice integrity verified — digital signature valid
+            </p>
+        </div>
+    </div>
+<?php endif; ?>
 
 <div class="sectionHeader">
     <div>

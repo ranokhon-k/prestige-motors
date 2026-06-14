@@ -23,7 +23,7 @@ function isAdminActive($path) {
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Admin Dashboard | TechTrade</title>
+    <title>Admin Dashboard | Prestige Motors</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
     <!-- Fonts -->
@@ -44,18 +44,21 @@ function isAdminActive($path) {
         <div class="admin-nav-container">
             <div class="admin-brand-row">
                 <a href="/ecommerce/admin/dashboard.php" class="admin-brand">
-                    <h1>TechTrade Admin</h1>
+                    <h1>Prestige Motors Admin</h1>
                 </a>
                 
                 <nav class="admin-nav">
                     <a href="/ecommerce/admin/products.php" class="admin-nav-item <?= isAdminActive('products.php') ?>">
-                        Products
+                        Vehicles
                     </a>
                     <a href="/ecommerce/admin/users.php" class="admin-nav-item <?= isAdminActive('users.php') ?>">
                         Users
                     </a>
                     <a href="/ecommerce/admin/orders.php" class="admin-nav-item <?= (isAdminActive('orders.php') || isAdminActive('order_details.php')) ? 'active' : '' ?>">
                         Orders
+                    </a>
+                    <a href="/ecommerce/admin/carts.php" class="admin-nav-item <?= isAdminActive('carts.php') ?>">
+                        Carts
                     </a>
                 </nav>
             </div>

@@ -6,7 +6,7 @@ require_once __DIR__ . "/../config/auth.php";
 
 require_login();
 
-$cart = $_SESSION["cart"] ?? [];
+$userId = (int)$_SESSION["user"]["id"];
 $items = [];
 $total = 0.0;
 $stockWarnings = [];
@@ -22,55 +22,57 @@ if ($cartError !== "") {
     unset($_SESSION["cart_error"]);
 }
 
-if (!empty($cart)) {
-  $ids = array_map("intval", array_keys($cart));
-  $placeholders = implode(",", array_fill(0, count($ids), "?"));
+// Load the logged-in user's cart from the database.
+$stmt = $pdo->prepare("
+    SELECT 
+        cart_items.quantity,
+        products.id,
+        products.name,
+        products.price,
+        products.stock
+    FROM cart_items
+    JOIN products ON cart_items.product_id = products.id
+    WHERE cart_items.user_id = ?
+    ORDER BY cart_items.id DESC
+");
+$stmt->execute([$userId]);
+$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-  // Get current product details for all items in the cart.
-  $stmt = $pdo->prepare("
-    SELECT id, name, price, stock
-    FROM products
-    WHERE id IN ($placeholders)
-  ");
-  $stmt->execute($ids);
-  $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+foreach ($rows as $p) {
+  $pid = (int)$p["id"];
+  $qty = (int)$p["quantity"];
+  $currentStock = (int)($p["stock"] ?? 0);
+  
+  if ($qty <= 0) continue;
 
-  foreach ($rows as $p) {
-    $pid = (int)$p["id"];
-    $qty = (int)($cart[$pid] ?? 0);
-    $currentStock = (int)($p["stock"] ?? 0);
-    
-    if ($qty <= 0) continue;
+  $price = (float)$p["price"];
+  $sum = $price * $qty;
 
-    $price = (float)$p["price"];
-    $sum = $price * $qty;
-
-    // Show a warning when stock changed after the item was added.
-    if ($currentStock == 0) {
-        $stockWarnings[] = [
-            "name" => (string)$p["name"],
-            "status" => "out_of_stock"
-        ];
-    } elseif ($currentStock < $qty) {
-        $stockWarnings[] = [
-            "name" => (string)$p["name"],
-            "status" => "insufficient",
-            "available" => $currentStock,
-            "requested" => $qty
-        ];
-    }
-
-    $items[] = [
-      "id" => $pid,
-      "name" => (string)$p["name"],
-      "price" => $price,
-      "qty" => $qty,
-      "stock" => $currentStock,
-      "sum" => $sum
-    ];
-
-    $total += $sum;
+  // Show a warning when stock changed after the item was added.
+  if ($currentStock == 0) {
+      $stockWarnings[] = [
+          "name" => (string)$p["name"],
+          "status" => "out_of_stock"
+      ];
+  } elseif ($currentStock < $qty) {
+      $stockWarnings[] = [
+          "name" => (string)$p["name"],
+          "status" => "insufficient",
+          "available" => $currentStock,
+          "requested" => $qty
+      ];
   }
+
+  $items[] = [
+    "id" => $pid,
+    "name" => (string)$p["name"],
+    "price" => $price,
+    "qty" => $qty,
+    "stock" => $currentStock,
+    "sum" => $sum
+  ];
+
+  $total += $sum;
 }
 
 include __DIR__ . "/../includes/header.php";
@@ -137,6 +139,7 @@ include __DIR__ . "/../includes/header.php";
           <th class="text-right"><?= t("price") ?></th>
           <th class="text-center"><?= t("quantity") ?></th>
           <th class="text-right"><?= t("sum") ?></th>
+          <th class="text-right">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -154,9 +157,28 @@ include __DIR__ . "/../includes/header.php";
             </td>
             <td class="text-right">€<?= number_format($it["price"], 2) ?></td>
             <td class="text-center">
-                <span class="badge badge-compact badge-soft"><?= (int)$it["qty"] ?></span>
+                <div class="cart-qty-controls">
+                    <form method="POST" action="/ecommerce/public/cart_update.php" class="form-inline">
+                        <input type="hidden" name="product_id" value="<?= (int)$it["id"] ?>">
+                        <input type="hidden" name="action" value="decrease">
+                        <button class="btn btn-compact" type="submit">−</button>
+                    </form>
+                    <span class="badge badge-compact badge-soft"><?= (int)$it["qty"] ?></span>
+                    <form method="POST" action="/ecommerce/public/cart_update.php" class="form-inline">
+                        <input type="hidden" name="product_id" value="<?= (int)$it["id"] ?>">
+                        <input type="hidden" name="action" value="increase">
+                        <button class="btn btn-compact" type="submit" <?= $it["qty"] >= $it["stock"] ? "disabled" : "" ?>>+</button>
+                    </form>
+                </div>
             </td>
             <td class="text-right table-money">€<?= number_format($it["sum"], 2) ?></td>
+            <td class="text-right">
+                <form method="POST" action="/ecommerce/public/cart_update.php" class="form-inline justify-end">
+                    <input type="hidden" name="product_id" value="<?= (int)$it["id"] ?>">
+                    <input type="hidden" name="action" value="remove">
+                    <button class="btn btnDanger" type="submit">Remove</button>
+                </form>
+            </td>
           </tr>
         <?php endforeach; ?>
       </tbody>

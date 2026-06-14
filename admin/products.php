@@ -12,17 +12,17 @@ include __DIR__ . "/includes/header.php";
 
 <div class="action-bar">
     <div class="page-title">
-        <h2>Products</h2>
-        <p class="text-muted">Manage your catalog items</p>
+        <h2>Vehicles</h2>
+<p class="text-muted">Manage your vehicle inventory</p>
     </div>
-    <a href="/ecommerce/admin/product_create.php" class="btn btnPrimary">+ Add Product</a>
+    <a href="/ecommerce/admin/product_create.php" class="btn btnPrimary">+Add Vehicle</a>
 </div>
 
 <div class="admin-table-container">
   <?php if (count($products) === 0): ?>
     <div class="admin-empty">
-        <p class="text-muted">No products found.</p>
-        <a href="/ecommerce/admin/product_create.php" class="btn btnPrimary mt-sm">Create One</a>
+        <p class="text-muted">No vehicles found.</p>
+        <a href="/ecommerce/admin/product_create.php" class="btn btnPrimary mt-sm">Add Vehicle</a>
     </div>
   <?php else: ?>
     <table class="admin-table">
@@ -30,10 +30,10 @@ include __DIR__ . "/includes/header.php";
         <tr>
             <th>ID</th>
             <th>Image</th>
-            <th>Name</th>
+            <th>Vehicle</th>
             <th>Category</th>
             <th class="text-right">Price</th>
-            <th class="text-center">Stock</th>
+            <th class="text-center">Availability</th>
             <th class="text-right">Actions</th>
         </tr>
         </thead>

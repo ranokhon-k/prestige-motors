@@ -11,6 +11,7 @@ $revenue = $pdo->query("SELECT SUM(total) FROM orders")->fetchColumn() ?: 0;
 $ordersCount = $pdo->query("SELECT COUNT(*) FROM orders")->fetchColumn();
 $productsCount = $pdo->query("SELECT COUNT(*) FROM products")->fetchColumn();
 $customersCount = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'user'")->fetchColumn();
+$activeCartsCount = $pdo->query("SELECT COUNT(DISTINCT user_id) FROM cart_items")->fetchColumn();
 
 // Get the latest orders for the dashboard list.
 $recentOrders = $pdo->query("
@@ -40,13 +41,18 @@ include __DIR__ . "/includes/header.php";
     </div>
 
     <div class="stat-card">
-        <div class="stat-title">Products</div>
+        <div class="stat-title">Vehicles
         <div class="stat-value"><?= (int)$productsCount ?></div>
     </div>
 
     <div class="stat-card">
         <div class="stat-title">Customers</div>
         <div class="stat-value"><?= (int)$customersCount ?></div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">Active Carts</div>
+        <div class="stat-value"><?= (int)$activeCartsCount ?></div>
     </div>
 </div>
 
@@ -82,8 +88,9 @@ include __DIR__ . "/includes/header.php";
     <div>
         <h3 class="admin-panel-title mb-md">Quick Actions</h3>
         <div class="quick-actions">
-            <a href="/ecommerce/admin/product_create.php" class="btn quick-action-btn">+ Add New Product</a>
+            <a href="/ecommerce/admin/product_create.php" class="btn quick-action-btn">+ Add New Vehicle
             <a href="/ecommerce/admin/users.php" class="btn quick-action-btn">Manage Users</a>
+            <a href="/ecommerce/admin/carts.php" class="btn quick-action-btn">View Active Carts</a>
             <a href="/ecommerce/public/index.php" class="btn quick-action-btn">View Storefront</a>
         </div>
     </div>

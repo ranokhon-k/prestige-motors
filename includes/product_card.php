@@ -59,8 +59,8 @@ function render_product_card(array $product, bool $loggedIn, array $wishlistIds)
             <p class="cardDesc"><?= htmlspecialchars($description) ?></p>
 
             <p class="cardDesc product-status <?= $stock > 0 ? 'available' : 'unavailable' ?>">
-                <?= $stock > 0 ? t("stock") . ": " . $stock : t("out_of_stock") ?>
-            </p>
+    <?= $stock > 0 ? "✓ Available Now" : "● Sold Out" ?>
+</p>
 
             <div class="cardActions">
                 <?php if ($loggedIn): ?>

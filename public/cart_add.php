@@ -17,34 +17,53 @@ if ($productId <= 0) {
   exit;
 }
 
-// Create the cart in the session if this is the first item.
-if (!isset($_SESSION["cart"]) || !is_array($_SESSION["cart"])) {
-  $_SESSION["cart"] = [];
-}
+$userId = (int)$_SESSION["user"]["id"];
 
-// Get the latest stock before adding the product to the cart.
-$stmt = $pdo->prepare("SELECT id, name, stock FROM products WHERE id = ?");
-$stmt->execute([$productId]);
-$product = $stmt->fetch(PDO::FETCH_ASSOC);
+try {
+  $pdo->beginTransaction();
 
-if (!$product) {
-  $_SESSION["cart_error"] = "Oops 😅 Product not found";
-  header("Location: /ecommerce/public/index.php");
-  exit;
-}
+  // Lock the product while we check stock and update this user's cart.
+  $stmt = $pdo->prepare("SELECT id, name, stock FROM products WHERE id = ? FOR UPDATE");
+  $stmt->execute([$productId]);
+  $product = $stmt->fetch(PDO::FETCH_ASSOC);
 
-$stock = (int)$product["stock"];
-$productName = (string)$product["name"];
-$inCartQty = (int)($_SESSION["cart"][$productId] ?? 0);
+  if (!$product) {
+    $pdo->rollBack();
+    $_SESSION["cart_error"] = "Oops 😅 Product not found";
+    header("Location: /ecommerce/public/index.php");
+    exit;
+  }
 
-// Only add the item when there is enough stock available.
-if ($stock > 0 && $inCartQty < $stock) {
-  $_SESSION["cart"][$productId] = $inCartQty + 1;
-  $_SESSION["cart_message"] = "{$productName} added to cart ✅";
-} else if ($stock == 0) {
-  $_SESSION["cart_error"] = "Oops 😅 {$productName} is out of stock 📦";
-} else {
-  $_SESSION["cart_error"] = "Stock too low 📦 Only {$stock} {$productName} available.";
+  $stock = (int)$product["stock"];
+  $productName = (string)$product["name"];
+
+  $cartStmt = $pdo->prepare("SELECT quantity FROM cart_items WHERE user_id = ? AND product_id = ?");
+  $cartStmt->execute([$userId, $productId]);
+  $cartRow = $cartStmt->fetch(PDO::FETCH_ASSOC);
+  $inCartQty = $cartRow ? (int)$cartRow["quantity"] : 0;
+
+  if ($stock <= 0) {
+    $_SESSION["cart_error"] = "Oops 😅 {$productName} is out of stock 📦";
+  } elseif ($inCartQty >= $stock) {
+    $_SESSION["cart_error"] = "Stock too low 📦 Only {$stock} {$productName} available.";
+  } elseif ($cartRow) {
+    $updateStmt = $pdo->prepare("UPDATE cart_items SET quantity = quantity + 1 WHERE user_id = ? AND product_id = ?");
+    $updateStmt->execute([$userId, $productId]);
+    $_SESSION["cart_message"] = "{$productName} added to cart ✅";
+  } else {
+    $insertStmt = $pdo->prepare("INSERT INTO cart_items (user_id, product_id, quantity) VALUES (?, ?, 1)");
+    $insertStmt->execute([$userId, $productId]);
+    $_SESSION["cart_message"] = "{$productName} added to cart ✅";
+  }
+
+  $pdo->commit();
+} catch (Throwable $e) {
+  if ($pdo->inTransaction()) {
+    $pdo->rollBack();
+  }
+
+  error_log("Cart add error: " . $e->getMessage());
+  $_SESSION["cart_error"] = "Could not update your cart. Please try again.";
 }
 
 header("Location: /ecommerce/public/cart.php");
